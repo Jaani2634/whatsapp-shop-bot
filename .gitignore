@@ -1,0 +1,15 @@
+.env
+node_modules
+auth/
+qr.png
+data/users.json
+data/orders.json
+data/reviews.json
+data/alerts.json
+data/counters.json
+data/muse-stock.json
+data/muse-mails.json
+# data/muse-stock.sample.json is NOT ignored, it is the included example.
+# Test-run data files above are also excluded, so only the sample goes to GitHub.
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
