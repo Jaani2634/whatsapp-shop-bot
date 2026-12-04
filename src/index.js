@@ -24,7 +24,13 @@ function jidToPhone(jid) {
 
 function extractText(msg) {
   if (!msg || !msg.message) return "";
-  const m = msg.message;
+  let m = msg.message;
+  // Disappearing-message chats wrap the real message in ephemeralMessage,
+  // and view-once messages in viewOnceMessage / viewOnceMessageV2. Without
+  // unwrapping, every message in such a chat reads as empty and is ignored.
+  if (m.ephemeralMessage && m.ephemeralMessage.message) m = m.ephemeralMessage.message;
+  if (m.viewOnceMessage && m.viewOnceMessage.message) m = m.viewOnceMessage.message;
+  if (m.viewOnceMessageV2 && m.viewOnceMessageV2.message) m = m.viewOnceMessageV2.message;
   if (m.conversation) return m.conversation;
   if (m.extendedTextMessage && m.extendedTextMessage.text) return m.extendedTextMessage.text;
   if (m.listResponseMessage) return m.listResponseMessage.singleSelectReply ? m.listResponseMessage.singleSelectReply.selectedRowId : "";
@@ -170,6 +176,7 @@ async function start() {
       const phone = jidToPhone(msg.key.remoteJid);
       if (!phone || msg.key.remoteJid.endsWith("@g.us")) continue;
       const text = extractText(msg);
+      console.log("Incoming from " + phone + ", text: " + JSON.stringify(text) + ", keys: " + Object.keys(msg.message || {}).join(","));
       if (!text) continue;
       try {
         const reply = await handleMessage(phone, text, sendOwnerAlert, { sendOwnerRich, sendCustomer });
