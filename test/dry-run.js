@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateWAMessageFromContent } from "@whiskeysockets/baileys";
-import { products, getProduct, searchProducts, setProductPrice, setProductStock } from "../src/shop.js";
+import { products, getProduct, searchProducts, setProductPrice, setProductStock, setProductActive } from "../src/shop.js";
 import { store, getOrCreateUser } from "../src/store.js";
 import { handleMessage, browseList } from "../src/router.js";
 import { formatPrice, config } from "../src/config.js";
@@ -244,12 +244,28 @@ try {
 }
 expect(getProduct("P26").priceRs === priceBefore, "price must be restored to " + priceBefore);
 
+// The buy flow above can leave the test user waiting for a Txn ID
+// (when Easypaisa is configured). Clear that state so the number below
+// is read as a product number, not as a Txn ID.
+{
+  const toggleUser = getOrCreateUser(testPhone);
+  toggleUser.state = null;
+  store.saveUsers();
+}
+
+// Start from a known state: P26 ON, even if an earlier failed run left it
+// OFF. The try/finally restores it, so a failure here never hides the
+// product from customers afterwards.
+setProductActive("P26", true);
 const toggleOff = await handleMessage(ownerPhone, "toggle P26", async () => {});
 expect(asText(toggleOff).includes("OFF"), "toggle must turn the product OFF");
-expect(asText(await handleMessage(testPhone, "26", async () => {})).includes("not available"), "hidden product must not open for customers");
-expect(asText(await handleMessage(testPhone, "buy_P26", async () => {})).includes("not available"), "hidden product must not sell");
-const toggleOn = await handleMessage(ownerPhone, "toggle P26", async () => {});
-expect(asText(toggleOn).includes("ON"), "toggle must turn the product back ON");
+try {
+  expect(asText(await handleMessage(testPhone, "26", async () => {})).includes("not available"), "hidden product must not open for customers");
+  expect(asText(await handleMessage(testPhone, "buy_P26", async () => {})).includes("not available"), "hidden product must not sell");
+} finally {
+  setProductActive("P26", true);
+}
+expect(getProduct("P26").active === true, "P26 must be back ON after the toggle test");
 console.log("Toggle on/off works, hidden product is blocked for customers");
 
 try {

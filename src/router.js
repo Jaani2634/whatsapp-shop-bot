@@ -385,6 +385,16 @@ export async function handleMessage(phone, rawText, sendOwnerAlert, hooks = {}) 
     return "Sorry, this menu is for the shop admin only.";
   }
 
+  // Main menu words always work, even in the middle of another flow
+  // (payment, review, search, warranty). A customer who types store
+  // while waiting for a Txn ID wants the menu, not a Txn ID error.
+  // Numbers stay as inputs: a Txn ID or a quantity is a number.
+  const MAIN_WORDS = ["hi", "hello", "salam", "store", "menu", "start", "products", "browse", "wallet", "orders", "my orders", "profile", "settings", "support", "api", "human"];
+  if (user.state && MAIN_WORDS.includes(lower)) {
+    user.state = null;
+    store.saveUsers();
+  }
+
   // Pending states first: quantity, review, search, warranty, payment, admin.
   if (user.state && user.state.step === "awaiting-admin-price" && /^\d+$/.test(lower)) {
     const product = getProduct(user.state.productId);
