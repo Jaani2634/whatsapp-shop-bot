@@ -8,10 +8,12 @@ import pino from "pino";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
 import { config } from "./config.js";
+import { savePairingCode, pairingCodeMessage } from "./pairing.js";
 import { handleMessage } from "./router.js";
 import { verifyWebhook } from "./payment.js";
-import { markPaid, expireOrders } from "./orders.js";
+import { markPaid, expireOrders, deliveryMessage } from "./orders.js";
 import { store } from "./store.js";
+import { sendList, sendButtons, sendProductCard, extractInteractiveId } from "./interactive.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const logger = pino({ level: "silent" });
@@ -28,6 +30,7 @@ function extractText(msg) {
   if (m.listResponseMessage) return m.listResponseMessage.singleSelectReply ? m.listResponseMessage.singleSelectReply.selectedRowId : "";
   if (m.buttonsResponseMessage) return m.buttonsResponseMessage.selectedButtonId || "";
   if (m.templateButtonReplyMessage) return m.templateButtonReplyMessage.selectedId || "";
+  if (m.interactiveResponseMessage) return extractInteractiveId(msg);
   return "";
 }
 
@@ -36,8 +39,14 @@ async function start() {
   console.log("Shop: " + config.shopName);
   console.log("Owner: " + config.ownerPhone);
   console.log("Support: wa.me/" + config.supportPhone);
-  console.log("Route: Baileys QR, no Facebook Developer setup needed.");
-  console.log("Scan the QR code with WhatsApp, Linked devices, Link a device.");
+  const pairingMode = config.usePairingCode;
+  if (pairingMode) {
+    console.log("Route: Baileys pairing code, no Facebook Developer setup needed.");
+    console.log("Pairing code ke liye phone number: " + config.pairingPhone);
+  } else {
+    console.log("Route: Baileys QR, no Facebook Developer setup needed.");
+    console.log("Scan the QR code with WhatsApp, Linked devices, Link a device.");
+  }
 
   const { state, saveCreds } = await useMultiFileAuthState(join(root, "auth"));
   const { version } = await fetchLatestBaileysVersion();
@@ -45,9 +54,41 @@ async function start() {
 
   sock.ev.on("creds.update", saveCreds);
 
+  // Pairing code: sirf tab jab pairing mode on ho aur bot pehle se linked na ho.
+  // Code expire ho jaye to 20 second baad naya code manga jata hai, jab tak
+  // connection open na ho jaye. Reconnect par start() dobara chalta hai aur
+  // naya code manga jata hai. QR mode is se bilkul alag hai, us me ye code
+  // kabhi nahi chalta.
+  let pairingRequestBusy = false;
+  let pairingRefreshTimer = null;
+  const requestPairingCodeNow = async (reason) => {
+    if (!pairingMode || state.creds.registered || pairingRequestBusy) return;
+    pairingRequestBusy = true;
+    try {
+      const code = await sock.requestPairingCode(config.pairingPhone);
+      const savedPath = savePairingCode(root, code, config.pairingPhone);
+      console.log(pairingCodeMessage(code, config.pairingPhone));
+      console.log("Pairing code save ho gaya: " + savedPath + " (" + reason + ")");
+    } catch (err) {
+      console.log("Pairing code nahi mila (" + reason + "): " + err.message);
+      console.log("Service restart kar ke naya code le sakte hain: sudo systemctl restart whatsapp-shop-bot");
+    } finally {
+      pairingRequestBusy = false;
+    }
+  };
+  if (pairingMode && !state.creds.registered) {
+    // Pehla code turant mango, Baileys andar hi connection ka intezar karta hai.
+    requestPairingCodeNow("pehla code");
+    pairingRefreshTimer = setInterval(() => {
+      if (!state.creds.registered) requestPairingCodeNow("code refresh, 20 second");
+    }, 20 * 1000);
+  } else if (pairingMode) {
+    console.log("Bot pehle se linked hai, pairing code ki zaroorat nahi.");
+  }
+
   sock.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect, qr } = update;
-    if (qr) {
+    if (qr && !pairingMode) {
       qrcodeTerminal.generate(qr, { small: true });
       try {
         await QRCode.toFile(join(root, "qr.png"), qr, { width: 400 });
@@ -58,17 +99,20 @@ async function start() {
       console.log("Scan this QR code from your phone now.");
     }
     if (connection === "close") {
+      if (pairingRefreshTimer) { clearInterval(pairingRefreshTimer); pairingRefreshTimer = null; }
       const code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output ? lastDisconnect.error.output.statusCode : 0;
       const loggedOut = code === DisconnectReason.loggedOut;
       console.log("Connection closed, code " + code + ", logged out: " + loggedOut);
       if (!loggedOut) {
         console.log("Reconnecting in 5 seconds.");
+        if (pairingMode) console.log("Pairing mode on hai, restart par naya code milega.");
         setTimeout(() => { start().catch((e) => console.error(e)); }, 5000);
       } else {
-        console.log("Logged out. Delete the auth folder and scan the QR code again.");
+        console.log("Logged out. Delete the auth folder and link again (QR scan ya pairing code).");
       }
     }
     if (connection === "open") {
+      if (pairingRefreshTimer) { clearInterval(pairingRefreshTimer); pairingRefreshTimer = null; }
       console.log("Connected to WhatsApp. Bot is live.");
     }
   });
@@ -81,6 +125,45 @@ async function start() {
     }
   };
 
+  // Rich replies from the router: list messages and quick-reply buttons.
+  // If the interactive send fails, the plain text is sent instead, so
+  // the customer can always type the command.
+  const sendRich = async (toJid, reply) => {
+    if (typeof reply === "string") {
+      await sock.sendMessage(toJid, { text: reply });
+      return;
+    }
+    let sent = false;
+    try {
+      if (reply.list) {
+        sent = await sendList(sock, toJid, reply.list);
+      } else if (reply.buttons) {
+        if (reply.image) {
+          sent = await sendProductCard(sock, toJid, { image: reply.image, body: reply.text, footer: config.shopName, buttons: reply.buttons });
+        } else {
+          sent = await sendButtons(sock, toJid, { body: reply.text, footer: config.shopName, buttons: reply.buttons });
+        }
+      }
+    } catch (err) {
+      console.log("Rich send failed, falling back to text: " + err.message);
+    }
+    if (!sent) {
+      await sock.sendMessage(toJid, { text: reply.text });
+    }
+  };
+
+  const sendOwnerRich = async (richMsg) => {
+    await sendRich(config.ownerPhone + "@s.whatsapp.net", richMsg);
+  };
+
+  const sendCustomer = async (toPhone, msgText) => {
+    try {
+      await sock.sendMessage(String(toPhone).replace(/\D/g, "") + "@s.whatsapp.net", { text: msgText });
+    } catch (err) {
+      console.log("Customer message failed: " + err.message);
+    }
+  };
+
   sock.ev.on("messages.upsert", async ({ messages }) => {
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
@@ -89,34 +172,9 @@ async function start() {
       const text = extractText(msg);
       if (!text) continue;
       try {
-        const reply = await handleMessage(phone, text, sendOwnerAlert);
+        const reply = await handleMessage(phone, text, sendOwnerAlert, { sendOwnerRich, sendCustomer });
         if (reply) {
-          // Try a list for the open menu, fall back to plain text.
-          if (text.toLowerCase() === "open") {
-            try {
-              await sock.sendMessage(msg.key.remoteJid, {
-                text: reply,
-                footer: config.shopName,
-                title: "Main Menu",
-                buttonText: "Open",
-                sections: [{
-                  title: "Shop",
-                  rows: [
-                    { title: "Products", rowId: "products", description: "Browse and buy premium accounts" },
-                    { title: "Wallet", rowId: "wallet", description: "Balance and top up" },
-                    { title: "My Orders", rowId: "orders", description: "Purchase history and receipts" },
-                    { title: "Profile", rowId: "profile", description: "Your account and stats" },
-                    { title: "Settings", rowId: "settings", description: "Currency PKR or USD" },
-                    { title: "Support", rowId: "support", description: "Contact admin for help" },
-                  ],
-                }],
-              });
-              continue;
-            } catch {
-              // Fall through to plain text below.
-            }
-          }
-          await sock.sendMessage(msg.key.remoteJid, { text: reply });
+          await sendRich(msg.key.remoteJid, reply);
         }
       } catch (err) {
         console.log("Message handling failed for " + phone + ": " + err.message);
@@ -151,7 +209,7 @@ async function start() {
         console.log("Zurvapay webhook, order " + check.orderId + ", result ok: " + result.ok);
         if (result.ok && result.order) {
           try {
-            await sock.sendMessage(result.order.phone + "@s.whatsapp.net", { text: "Payment received for " + result.order.productName + ".\nOrder: " + result.order.id + "\nDelivery: " + result.delivery });
+            await sock.sendMessage(result.order.phone + "@s.whatsapp.net", { text: "Payment received for " + result.order.productName + ".\nOrder: " + result.order.id + "\n" + deliveryMessage(result.order) });
           } catch {}
           if (result.needsOwner) await sendOwnerAlert("Manual delivery needed\nOrder " + result.order.id + ", product " + result.order.productName + ", customer " + result.order.phone);
         }

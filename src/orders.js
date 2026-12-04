@@ -2,7 +2,7 @@ import { store, getOrCreateUser, todayStr } from "./store.js";
 import { config, formatPrice } from "./config.js";
 import { getProduct, isMuseProduct } from "./shop.js";
 import { substoreConfigured, substoreBuy } from "./substore.js";
-import { takeMuseStock } from "./stock.js";
+import { takeMuseStock, isBuyable } from "./stock.js";
 
 export const ORDER_EXPIRY_MINUTES = 20;
 
@@ -10,6 +10,7 @@ export function createOrder(phone, productId, quantity) {
   const user = getOrCreateUser(phone);
   const product = getProduct(productId);
   if (!product) return { ok: false, error: "Product not found. Type products to see the list." };
+  if (!isBuyable(product)) return { ok: false, error: product.name + " is not available right now. Type products to see other products." };
   const qty = Math.max(1, Number(quantity) || 1);
   const totalRs = product.priceRs * qty;
   // Wallet is used first if autoUse is on, same as SubPk.
@@ -32,6 +33,9 @@ export function createOrder(phone, productId, quantity) {
     payLabel: formatPrice(payRs, user.currency),
     currency: user.currency,
     status: "waiting-payment",
+    paymentMethod: "",
+    txnId: "",
+    txnStatus: "",
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + ORDER_EXPIRY_MINUTES * 60 * 1000).toISOString(),
     delivery: "",
@@ -50,6 +54,53 @@ export function createOrder(phone, productId, quantity) {
 
 export function getOrder(orderId) {
   return store.orders.find((o) => o.id === String(orderId).toUpperCase());
+}
+
+// Customer sent an Easypaisa Txn ID for a waiting order. The order stays
+// waiting-payment until the admin approves it (approve) or rejects it
+// (rejectPayment). The Txn ID is stored so the admin can check it.
+export function submitTxn(orderId, txnId, method) {
+  const order = getOrder(orderId);
+  if (!order) return { ok: false, error: "Order not found." };
+  if (order.status !== "waiting-payment") return { ok: false, error: "Order status is " + order.status + ", no Txn ID needed." };
+  order.paymentMethod = method || "easypaisa";
+  order.txnId = String(txnId || "").trim().slice(0, 40);
+  order.txnStatus = "submitted";
+  store.saveOrders();
+  return { ok: true, order };
+}
+
+// Admin rejected a payment (wrong Txn ID, no payment found). The order is
+// closed, reserved wallet is refunded, the customer can order again.
+export function rejectPayment(orderId) {
+  const order = getOrder(orderId);
+  if (!order) return { ok: false, error: "Order not found." };
+  if (order.status !== "waiting-payment") return { ok: false, error: "Order status is " + order.status + ", cannot reject." };
+  order.status = "payment-rejected";
+  store.saveOrders();
+  if (order.walletUsed > 0) {
+    const user = getOrCreateUser(order.phone);
+    user.wallet += order.walletUsed;
+    store.saveUsers();
+  }
+  return { ok: true, order };
+}
+
+// Delivery text plus How to use, sent to the customer after payment.
+// Used by the webhook handler, the owner paid/approve replies and the
+// order receipt, so the customer always sees the same steps.
+export function deliveryMessage(order) {
+  const lines = [];
+  if (order.delivery) lines.push("Delivery: " + order.delivery);
+  const product = getProduct(order.productId);
+  if (product && product.howToUse) {
+    lines.push("");
+    lines.push("How to use " + product.name + ":");
+    lines.push(product.howToUse);
+  }
+  lines.push("");
+  lines.push("Enjoyed it? Type review " + (product ? product.id : "") + " and your words, bonus PKR 10-50.");
+  return lines.join("\n");
 }
 
 export function cancelOrder(orderId, phone) {
@@ -166,7 +217,10 @@ export function orderReceipt(order) {
   if (order.quantity > 1) lines.push("Quantity: " + order.quantity);
   lines.push("Total: " + order.totalLabel);
   lines.push("Status: " + order.status);
+  if (order.paymentMethod) lines.push("Payment: " + order.paymentMethod + (order.txnId ? ", Txn " + order.txnId : ""));
   lines.push("Date: " + String(order.createdAt).slice(0, 10));
-  if (order.delivery) lines.push("Delivery: " + order.delivery);
+  if (order.delivery) {
+    lines.push(deliveryMessage(order));
+  }
   return lines.join("\n");
 }

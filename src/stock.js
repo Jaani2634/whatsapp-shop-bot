@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +35,22 @@ export function takeMuseStock(productName, orderId) {
   return { ...items[0], orderId };
 }
 
+// Admin only: add one Muse stock entry (invite code or token detail).
+// The entry is saved to data/muse-stock.json and can be used by the
+// next paid order for that product. Real values never go in git.
+export function addMuseStock(productName, value) {
+  const items = loadMuseStock();
+  items.push({ product: productName, used: false, value: String(value || "").trim() });
+  writeFileSync(stockPath, JSON.stringify(items, null, 2), "utf8");
+  return items.filter((x) => !x.used && x.product === productName).length;
+}
+
 export function stockLabel(product) {
+  // Admin can hide a product or set a stock count override, see shop.js.
+  if (product.active === false) return "Not available";
+  if (typeof product.stock === "number") {
+    return product.stock > 0 ? "In Stock (" + product.stock + ")" : "Out of Stock";
+  }
   // Muse products: count local stock, if file has entries.
   // Other products: Substore is the source, and it is not configured
   // in v1, so we show In Stock and check at order time, instead of
@@ -47,4 +62,14 @@ export function stockLabel(product) {
     return count > 0 ? "In Stock (" + count + ")" : "Out of Stock";
   }
   return "In Stock";
+}
+
+// True when a customer may buy this product right now.
+// Only an admin hide (active false) or an admin stock override of 0
+// blocks a buy. A Muse product with no local stock still sells, the
+// owner delivers it manually, same as v1.
+export function isBuyable(product) {
+  if (!product || product.active === false) return false;
+  if (typeof product.stock === "number" && product.stock <= 0) return false;
+  return true;
 }
