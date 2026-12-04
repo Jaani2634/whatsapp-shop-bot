@@ -1,44 +1,254 @@
 [
-{"name":"Amazon Prime 6 Months","price_rs":768,"category":"Streaming"},
-{"name":"Udemy Personal Plan 1M","price_rs":662,"category":"Learning"},
-{"name":"Capcut Pro 1 Month","price_rs":621,"category":"CapCut Pro"},
-{"name":"HMA Vpn Monthly","price_rs":283,"category":"VPN & Proxy"},
-{"name":"Microsoft 365 Plus 1 Year","price_rs":581,"category":"Productivity"},
-{"name":"Muse Ai 1B Credits","price_rs":123,"category":"Muse AI"},
-{"name":"Windows 10/11 Pro","price_rs":367,"category":"Software & Hosting"},
-{"name":"Muse Ai 31B Token (NW)","price_rs":634,"category":"Muse AI"},
-{"name":"Capcut Pro 7D 500 credits","price_rs":214,"category":"CapCut Pro"},
-{"name":"500$ API CLAUDE 30D (FW)","price_rs":2770,"category":"Claude API"},
-{"name":"100$ API Claude 30D (FW)","price_rs":861,"category":"Claude API"},
-{"name":"Adobe Express 12M","price_rs":261,"category":"Productivity"},
-{"name":"Gemini Plus 6m Links (No Card Required)","price_rs":366,"category":"AI Tools"},
-{"name":"MUSE AI 1B TOKEN (W2D)","price_rs":261,"category":"Muse AI"},
-{"name":"Outlook IMAP","price_rs":58,"category":"Email & Accounts"},
-{"name":"Hotmail Mail Accounts","price_rs":135,"category":"Email & Accounts"},
-{"name":"Owl Proxy 200 Mb","price_rs":109,"category":"VPN & Proxy"},
-{"name":"iLovePdf Premium 1 Yr","price_rs":552,"category":"Productivity"},
-{"name":"Chatgpt Plus 1M (25DW)","price_rs":2649,"category":"AI Tools"},
-{"name":"Coursera Plus 7 Days Trial","price_rs":311,"category":"Learning"},
-{"name":"Bolt .new Pro 1 Month","price_rs":1003,"category":"AI Tools"},
-{"name":"3 in 1 VIP Group","price_rs":7700,"category":"Software & Hosting"},
-{"name":"Canva Edu 3 Years Invite On Client Mail","price_rs":385,"category":"Productivity"},
-{"name":"CrunchyRoll 1 Year Mega Fan Profile (FW)","price_rs":699,"category":"Streaming"},
-{"name":"Hostinger Unlimited Plan 12 Months (FW)","price_rs":5650,"category":"Software & Hosting"},
-{"name":"Muse Ai Token On Client Account","price_rs":131,"category":"Muse AI"},
-{"name":"Capcut Pro 6 Months","price_rs":3184,"category":"Editing"},
-{"name":"Figma Professional","price_rs":1102,"category":"Creativity"},
-{"name":"Gemini Plus 12m Links","price_rs":461,"category":"AI Tools"},
-{"name":"Linkedin Career 3M","price_rs":410,"category":"Learning"},
-{"name":"LinkedIn Sales Navigator","price_rs":534,"category":"Learning"},
-{"name":"Notion Plus 12M","price_rs":899,"category":"Tools"},
-{"name":"Super Duolingo","price_rs":367,"category":"Learning"},
-{"name":"Amazon Prime Video 1m","price_rs":367,"category":"Streaming"},
-{"name":"Bolt.new Pro Plan 12 Month","price_rs":2391,"category":"Tools"},
-{"name":"Elevenlab Creator 3 Months","price_rs":2570,"category":"AI Tools"},
-{"name":"Google Drive Unlimited Storage","price_rs":2760,"category":"Tools"},
-{"name":"Kling Standard 1M - 1k1 Credits","price_rs":1644,"category":"AI Tools"},
-{"name":"Muse Ai 25-38B","price_rs":363,"category":"AI Tools"},
-{"name":"MUSE AI 31B Stable","price_rs":630,"category":"AI Tools"},
-{"name":"Nord VPN 3M","price_rs":822,"category":"VPN"},
-{"name":"Surfshark 2 Month Account (FW)","price_rs":1107,"category":"VPN"}
+  {
+    "name": "Amazon Prime 6 Months",
+    "price_rs": 768,
+    "category": "Streaming",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Open Amazon Prime Video app or website. 3. Sign in with the given email and password. 4. Use your own profile, do not change the email or password. 5. If first login fails, report within 30 minutes with a screenshot."
+  },
+  {
+    "name": "Udemy Personal Plan 1M",
+    "price_rs": 662,
+    "category": "Learning",
+    "howToUse": "1. After payment, account details or invite will come in this chat. 2. Open Udemy app or website and sign in. 3. Open any course in the Personal Plan and start learning. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Capcut Pro 1 Month",
+    "price_rs": 621,
+    "category": "CapCut Pro",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Open CapCut app and sign in with the given account. 3. Pro tools and export without watermark will be unlocked. 4. Do not log out or change the password."
+  },
+  {
+    "name": "HMA Vpn Monthly",
+    "price_rs": 283,
+    "category": "VPN & Proxy",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Download HMA VPN app on your device. 3. Sign in with the given email and password. 4. Choose a server and tap Connect."
+  },
+  {
+    "name": "Microsoft 365 Plus 1 Year",
+    "price_rs": 581,
+    "category": "Productivity",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Go to office.com and sign in. 3. Download Word, Excel and PowerPoint apps. 4. OneDrive storage comes with the account. 5. Do not change the account password."
+  },
+  {
+    "name": "Muse Ai 1B Credits",
+    "price_rs": 123,
+    "category": "Muse AI",
+    "howToUse": "1. After payment, your credits detail will come in this chat. 2. Open Muse and go to the credits or token section. 3. Use the given credits on your account. 4. Credits are for your use only, do not share them."
+  },
+  {
+    "name": "Windows 10/11 Pro",
+    "price_rs": 367,
+    "category": "Software & Hosting",
+    "howToUse": "1. After payment, your product key will come in this chat. 2. Go to Settings, System, Activation. 3. Tap Change product key and enter the key. 4. Windows will activate as Pro. 5. Keep the key safe, it is for one PC."
+  },
+  {
+    "name": "Muse Ai 31B Token (NW)",
+    "price_rs": 634,
+    "category": "Muse AI",
+    "howToUse": "1. After payment, your token detail will come in this chat. 2. Open Muse and add the token in settings. 3. Start using it on your account. 4. This plan has no warranty, so check it right after delivery."
+  },
+  {
+    "name": "Capcut Pro 7D 500 credits",
+    "price_rs": 214,
+    "category": "CapCut Pro",
+    "howToUse": "1. After payment, login details and credits will come in this chat. 2. Open CapCut and sign in with the given account. 3. Your 500 credits are ready to use for 7 days. 4. Do not change the account password."
+  },
+  {
+    "name": "500$ API CLAUDE 30D (FW)",
+    "price_rs": 2770,
+    "category": "Claude API",
+    "howToUse": "1. After payment, your API key and details will come in this chat. 2. Add the key in your app, for example Claude Code or your API client. 3. Use up to 500 dollars of API for 30 days. 4. Full warranty is included, report any problem quickly."
+  },
+  {
+    "name": "100$ API Claude 30D (FW)",
+    "price_rs": 861,
+    "category": "Claude API",
+    "howToUse": "1. After payment, your API key and details will come in this chat. 2. Add the key in your app, for example Claude Code or your API client. 3. Use up to 100 dollars of API for 30 days. 4. Full warranty is included, report any problem quickly."
+  },
+  {
+    "name": "Adobe Express 12M",
+    "price_rs": 261,
+    "category": "Productivity",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Go to adobe.com/express and sign in. 3. Premium templates and tools will be unlocked for 12 months. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Gemini Plus 6m Links (No Card Required)",
+    "price_rs": 366,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, your Gemini Plus link will come in this chat. 2. Open the link and join with your Google account. 3. Gemini Advanced features will unlock for 6 months. 4. No card is needed, do not add payment details."
+  },
+  {
+    "name": "MUSE AI 1B TOKEN (W2D)",
+    "price_rs": 261,
+    "category": "Muse AI",
+    "howToUse": "1. After payment, your token detail will come in this chat. 2. Open Muse and add the token in settings. 3. Warranty is 2 days, so test it on the same day. 4. If it does not work, report within 2 days."
+  },
+  {
+    "name": "Outlook IMAP",
+    "price_rs": 58,
+    "category": "Email & Accounts",
+    "howToUse": "1. After payment, email and password will come in this chat. 2. Add the account in Outlook or any mail app with IMAP. 3. Incoming server: outlook.office365.com, port 993, SSL on. 4. Outgoing server: smtp.office365.com, port 587. 5. Use it for your mails, do not change the password."
+  },
+  {
+    "name": "Hotmail Mail Accounts",
+    "price_rs": 135,
+    "category": "Email & Accounts",
+    "howToUse": "1. After payment, email and password will come in this chat. 2. Sign in at outlook.com or in your mail app. 3. The account is ready to send and receive mail. 4. Do not change the recovery details."
+  },
+  {
+    "name": "Owl Proxy 200 Mb",
+    "price_rs": 109,
+    "category": "VPN & Proxy",
+    "howToUse": "1. After payment, proxy host, port, username and password will come in this chat. 2. Add them in your app or browser proxy settings. 3. You get 200 MB of proxy traffic. 4. Traffic ends when the 200 MB is used."
+  },
+  {
+    "name": "iLovePdf Premium 1 Yr",
+    "price_rs": 552,
+    "category": "Productivity",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Go to ilovepdf.com and sign in. 3. Premium tools like merge, split and compress are unlocked for 1 year. 4. Do not change the account password."
+  },
+  {
+    "name": "Chatgpt Plus 1M (25DW)",
+    "price_rs": 2649,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open chatgpt.com and sign in. 3. Plus features like GPT-4o and file upload will be unlocked for 1 month. 4. Warranty is 25 days, report any problem quickly. 5. Do not change the email or password."
+  },
+  {
+    "name": "Coursera Plus 7 Days Trial",
+    "price_rs": 311,
+    "category": "Learning",
+    "howToUse": "1. After payment, account details or invite will come in this chat. 2. Open coursera.org and sign in. 3. You get 7 days of Coursera Plus, open any course and start. 4. The trial ends after 7 days, it does not renew by itself."
+  },
+  {
+    "name": "Bolt .new Pro 1 Month",
+    "price_rs": 1003,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open bolt.new and sign in. 3. Pro plan is active for 1 month, build apps with AI. 4. Do not change the account email or password."
+  },
+  {
+    "name": "3 in 1 VIP Group",
+    "price_rs": 7700,
+    "category": "Software & Hosting",
+    "howToUse": "1. After payment, your group invite will come in this chat. 2. Open the invite link and join the VIP group. 3. All 3 services inside the group are ready to use. 4. Follow the group rules, do not share the invite link."
+  },
+  {
+    "name": "Canva Edu 3 Years Invite On Client Mail",
+    "price_rs": 385,
+    "category": "Productivity",
+    "howToUse": "1. After payment, the invite will be sent to your own email. 2. Open the invite mail and tap Join. 3. Canva Education features unlock for 3 years. 4. Use your own Canva account, the invite comes on your email."
+  },
+  {
+    "name": "CrunchyRoll 1 Year Mega Fan Profile (FW)",
+    "price_rs": 699,
+    "category": "Streaming",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Open Crunchyroll app or website and sign in. 3. Use your own Mega Fan profile, do not use other profiles. 4. Full warranty is included for 1 year. 5. Do not change the email or password."
+  },
+  {
+    "name": "Hostinger Unlimited Plan 12 Months (FW)",
+    "price_rs": 5650,
+    "category": "Software & Hosting",
+    "howToUse": "1. After payment, hosting account details will come in this chat. 2. Go to hpanel.hostinger.com and sign in. 3. Your Unlimited plan is active for 12 months. 4. Add your domain and upload your website from the panel. 5. Full warranty is included."
+  },
+  {
+    "name": "Muse Ai Token On Client Account",
+    "price_rs": 131,
+    "category": "Muse AI",
+    "howToUse": "1. After payment, tell us your Muse account email if asked. 2. The token will be added on your own account. 3. Open Muse and check your credits. 4. The token is for your account only."
+  },
+  {
+    "name": "Capcut Pro 6 Months",
+    "price_rs": 3184,
+    "category": "Editing",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Open CapCut and sign in with the given account. 3. Pro tools are unlocked for 6 months. 4. Do not log out or change the password."
+  },
+  {
+    "name": "Figma Professional",
+    "price_rs": 1102,
+    "category": "Creativity",
+    "howToUse": "1. After payment, account details or invite will come in this chat. 2. Open figma.com and sign in. 3. Professional plan features are unlocked for your team. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Gemini Plus 12m Links",
+    "price_rs": 461,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, your Gemini Plus link will come in this chat. 2. Open the link and join with your Google account. 3. Gemini Advanced features will unlock for 12 months. 4. Do not add payment details."
+  },
+  {
+    "name": "Linkedin Career 3M",
+    "price_rs": 410,
+    "category": "Learning",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open linkedin.com and sign in. 3. Career features like job insights are unlocked for 3 months. 4. Do not change the account email or password."
+  },
+  {
+    "name": "LinkedIn Sales Navigator",
+    "price_rs": 534,
+    "category": "Learning",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open linkedin.com/sales and sign in. 3. Sales Navigator search and leads are unlocked. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Notion Plus 12M",
+    "price_rs": 899,
+    "category": "Tools",
+    "howToUse": "1. After payment, account details or invite will come in this chat. 2. Open notion.so and sign in. 3. Plus features like unlimited file upload are unlocked for 12 months. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Super Duolingo",
+    "price_rs": 367,
+    "category": "Learning",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open Duolingo app and sign in. 3. Super features like unlimited hearts and no ads are unlocked. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Amazon Prime Video 1m",
+    "price_rs": 367,
+    "category": "Streaming",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Open Prime Video app or website and sign in. 3. Use your own profile for 1 month. 4. Do not change the email or password."
+  },
+  {
+    "name": "Bolt.new Pro Plan 12 Month",
+    "price_rs": 2391,
+    "category": "Tools",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open bolt.new and sign in. 3. Pro plan is active for 12 months. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Elevenlab Creator 3 Months",
+    "price_rs": 2570,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open elevenlabs.io and sign in. 3. Creator plan voices and credits are ready for 3 months. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Google Drive Unlimited Storage",
+    "price_rs": 2760,
+    "category": "Tools",
+    "howToUse": "1. After payment, account details or invite will come in this chat. 2. Open drive.google.com and sign in. 3. Unlimited storage is ready on the account. 4. Upload your files, do not change the account password."
+  },
+  {
+    "name": "Kling Standard 1M - 1k1 Credits",
+    "price_rs": 1644,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, account details will come in this chat. 2. Open klingai.com and sign in. 3. Your 1k1 credits are ready for 1 month of video generation. 4. Do not change the account email or password."
+  },
+  {
+    "name": "Muse Ai 25-38B",
+    "price_rs": 363,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, your credits detail will come in this chat. 2. Open Muse and use the credits on your account. 3. You get 25 to 38 billion credits as per the plan. 4. Credits are for your use only, do not share them."
+  },
+  {
+    "name": "MUSE AI 31B Stable",
+    "price_rs": 630,
+    "category": "AI Tools",
+    "howToUse": "1. After payment, your token detail will come in this chat. 2. Open Muse and add the token in settings. 3. Stable 31B tokens are ready to use. 4. Check it right after delivery."
+  },
+  {
+    "name": "Nord VPN 3M",
+    "price_rs": 822,
+    "category": "VPN",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Download NordVPN app on your device. 3. Sign in with the given email and password. 4. Choose a server and tap Connect, protection is on for 3 months."
+  },
+  {
+    "name": "Surfshark 2 Month Account (FW)",
+    "price_rs": 1107,
+    "category": "VPN",
+    "howToUse": "1. After payment, login details will come in this chat. 2. Download Surfshark app on your device. 3. Sign in with the given account. 4. Choose a server and tap Connect for 2 months. 5. Full warranty is included."
+  }
 ]
