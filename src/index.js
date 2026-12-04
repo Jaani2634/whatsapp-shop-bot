@@ -31,6 +31,9 @@ function extractText(msg) {
   if (m.ephemeralMessage && m.ephemeralMessage.message) m = m.ephemeralMessage.message;
   if (m.viewOnceMessage && m.viewOnceMessage.message) m = m.viewOnceMessage.message;
   if (m.viewOnceMessageV2 && m.viewOnceMessageV2.message) m = m.viewOnceMessageV2.message;
+  if (m.imageMessage && m.imageMessage.caption) return m.imageMessage.caption;
+  if (m.videoMessage && m.videoMessage.caption) return m.videoMessage.caption;
+  if (m.documentMessage && m.documentMessage.caption) return m.documentMessage.caption;
   if (m.conversation) return m.conversation;
   if (m.extendedTextMessage && m.extendedTextMessage.text) return m.extendedTextMessage.text;
   if (m.listResponseMessage) return m.listResponseMessage.singleSelectReply ? m.listResponseMessage.singleSelectReply.selectedRowId : "";
