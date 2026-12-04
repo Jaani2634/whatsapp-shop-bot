@@ -18,6 +18,20 @@ import { sendList, sendButtons, sendProductCard, extractInteractiveId } from "./
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const logger = pino({ level: "silent" });
 
+// The live Baileys socket, replaced on every (re)connect. The webhook server
+// and the owner alert use this, so they keep working after a reconnect.
+let liveSock = null;
+let webhookStarted = false;
+
+const sendOwnerAlert = async (text) => {
+  if (!liveSock) return;
+  try {
+    await liveSock.sendMessage(config.ownerPhone + "@s.whatsapp.net", { text });
+  } catch (err) {
+    console.log("Owner alert failed: " + err.message);
+  }
+};
+
 function jidToPhone(jid) {
   return String(jid || "").split("@")[0].replace(/\D/g, "");
 }
@@ -60,6 +74,7 @@ async function start() {
   const { state, saveCreds } = await useMultiFileAuthState(join(root, "auth"));
   const { version } = await fetchLatestBaileysVersion();
   const sock = makeWASocket({ version, auth: state, logger, printQRInTerminal: false });
+  liveSock = sock;
 
   sock.ev.on("creds.update", saveCreds);
 
@@ -126,14 +141,6 @@ async function start() {
     }
   });
 
-  const sendOwnerAlert = async (text) => {
-    try {
-      await sock.sendMessage(config.ownerPhone + "@s.whatsapp.net", { text });
-    } catch (err) {
-      console.log("Owner alert failed: " + err.message);
-    }
-  };
-
   // Rich replies from the router: list messages and quick-reply buttons.
   // If the interactive send fails, the plain text is sent instead, so
   // the customer can always type the command.
@@ -196,7 +203,12 @@ async function start() {
   });
 
   // Zurvapay webhook server, plain node http, no extra dependency.
-  const server = createServer(async (req, res) => {
+  // Sirf aik dafa start hota hai. WhatsApp disconnect par start() dobara
+  // chalta hai; dobara listen karna EADDRINUSE se process crash kar deta
+  // hai (yehi v2 se pehle 842 restarts ki wajah thi).
+  if (!webhookStarted) {
+    webhookStarted = true;
+    const server = createServer(async (req, res) => {
     if (req.url === "/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: true, shop: config.shopName }));
@@ -219,7 +231,7 @@ async function start() {
         console.log("Zurvapay webhook, order " + check.orderId + ", result ok: " + result.ok);
         if (result.ok && result.order) {
           try {
-            await sock.sendMessage(result.order.phone + "@s.whatsapp.net", { text: "Payment received for " + result.order.productName + ".\nOrder: " + result.order.id + "\n" + deliveryMessage(result.order) });
+            if (liveSock) await liveSock.sendMessage(result.order.phone + "@s.whatsapp.net", { text: "Payment received for " + result.order.productName + ".\nOrder: " + result.order.id + "\n" + deliveryMessage(result.order) });
           } catch {}
           if (result.needsOwner) await sendOwnerAlert("Manual delivery needed\nOrder " + result.order.id + ", product " + result.order.productName + ", customer " + result.order.phone);
         }
@@ -234,17 +246,18 @@ async function start() {
   server.listen(config.port, () => {
     console.log("Webhook server listening on port " + config.port + ", path /zurvapay-webhook, health at /health");
   });
-
-  // Expire waiting orders every minute.
-  setInterval(() => {
-    const n = expireOrders();
-    if (n) console.log("Expired " + n + " waiting orders.");
-  }, 60 * 1000);
-
-  // Keep the store file in sync on exit.
-  process.on("SIGTERM", () => { store.saveAll(); process.exit(0); });
-  process.on("SIGINT", () => { store.saveAll(); process.exit(0); });
+  }
 }
+
+// Expire waiting orders every minute. Once per process, not per reconnect.
+setInterval(() => {
+  const n = expireOrders();
+  if (n) console.log("Expired " + n + " waiting orders.");
+}, 60 * 1000);
+
+// Keep the store file in sync on exit.
+process.on("SIGTERM", () => { store.saveAll(); process.exit(0); });
+process.on("SIGINT", () => { store.saveAll(); process.exit(0); });
 
 start().catch((err) => {
   console.error("Bot failed to start: " + err.message);
