@@ -7,7 +7,7 @@ import makeWASocket, { DisconnectReason, useMultiFileAuthState, fetchLatestBaile
 import pino from "pino";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
-import { config } from "./config.js";
+import { config, supportLink } from "./config.js";
 import { savePairingCode, pairingCodeMessage } from "./pairing.js";
 import { handleMessage } from "./router.js";
 import { verifyWebhook } from "./payment.js";
@@ -36,15 +36,21 @@ function jidToPhone(jid) {
   return String(jid || "").split("@")[0].replace(/\D/g, "");
 }
 
-function extractText(msg) {
-  if (!msg || !msg.message) return "";
-  let m = msg.message;
-  // Disappearing-message chats wrap the real message in ephemeralMessage,
-  // and view-once messages in viewOnceMessage / viewOnceMessageV2. Without
-  // unwrapping, every message in such a chat reads as empty and is ignored.
+// Unwrap disappearing-message and view-once layers to reach the real message.
+function unwrapMessage(m) {
+  if (!m) return m;
   if (m.ephemeralMessage && m.ephemeralMessage.message) m = m.ephemeralMessage.message;
   if (m.viewOnceMessage && m.viewOnceMessage.message) m = m.viewOnceMessage.message;
   if (m.viewOnceMessageV2 && m.viewOnceMessageV2.message) m = m.viewOnceMessageV2.message;
+  return m;
+}
+
+function extractText(msg) {
+  if (!msg || !msg.message) return "";
+  // Disappearing-message chats wrap the real message in ephemeralMessage,
+  // and view-once messages in viewOnceMessage / viewOnceMessageV2. Without
+  // unwrapping, every message in such a chat reads as empty and is ignored.
+  let m = unwrapMessage(msg.message);
   if (m.imageMessage && m.imageMessage.caption) return m.imageMessage.caption;
   if (m.videoMessage && m.videoMessage.caption) return m.videoMessage.caption;
   if (m.documentMessage && m.documentMessage.caption) return m.documentMessage.caption;
@@ -187,7 +193,21 @@ async function start() {
       if (!phone || msg.key.remoteJid.endsWith("@g.us")) continue;
       const text = extractText(msg);
       console.log("Incoming from " + phone + ", text: " + JSON.stringify(text) + ", keys: " + Object.keys(msg.message || {}).join(","));
-      if (!text) continue;
+      if (!text) {
+        // Photo, video, document or voice note without a caption still gets
+        // an answer, so no customer is ever left on read. Stickers and
+        // reactions stay silent.
+        const inner = unwrapMessage(msg.message);
+        if (inner && (inner.imageMessage || inner.videoMessage || inner.documentMessage || inner.audioMessage)) {
+          const ack = inner.audioMessage
+            ? "Voice note mil gaya hai, lekin main sun nahi sakta. Please apna message likh kar bhejein.\nMenu ke liye 'store' likhein."
+            : "Mil gaya hai. Please apna order number aur masla likh kar bhi bhej dein, taake hum madad kar sakein.\nMenu ke liye 'store' likhein.\nSupport: " + supportLink();
+          try {
+            await sock.sendMessage(msg.key.remoteJid, { text: ack });
+          } catch {}
+        }
+        continue;
+      }
       try {
         const reply = await handleMessage(phone, text, sendOwnerAlert, { sendOwnerRich, sendCustomer });
         if (reply) {

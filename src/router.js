@@ -28,7 +28,9 @@ import { addMuseStock, loadMuseStock } from "./stock.js";
 
 const rich = (text, extra) => ({ text, ...extra });
 
-function mainMenuList(user) {
+// Main menu list. bodyText lets the welcome message reuse the same buttons:
+// a new user sees the welcome text WITH tappable buttons, not plain text.
+function mainMenuList(user, bodyText) {
   const rows = [
     { title: "Products", rowId: "products", description: "Browse and buy premium accounts" },
     { title: "Wallet", rowId: "wallet", description: "Balance PKR " + user.wallet },
@@ -40,8 +42,9 @@ function mainMenuList(user) {
   if (user.phone === config.ownerPhone) {
     rows.push({ title: "Admin Menu", rowId: "admin", description: "Orders, products, stock" });
   }
-  return rich(openMenuText(user), {
-    list: { title: "Main Menu", body: openMenuText(user), buttonText: "Open Menu", footer: config.shopName, sections: [{ title: "Shop", rows }] },
+  const body = bodyText || openMenuText(user);
+  return rich(body, {
+    list: { title: "Main Menu", body, buttonText: "Open Menu", footer: config.shopName, sections: [{ title: "Shop", rows }] },
   });
 }
 
@@ -524,7 +527,7 @@ export async function handleMessage(phone, rawText, sendOwnerAlert, hooks = {}) 
   }
 
   // Main commands.
-  if (["hi", "hello", "salam", "store", "menu", "start"].includes(lower)) return storeMenuText(user);
+  if (["hi", "hello", "salam", "store", "menu", "start"].includes(lower)) return mainMenuList(user, storeMenuText(user) + "\n\nTap Open Menu below, or type a command.");
   if (lower === "open" || lower === "1") return mainMenuList(user);
   if (lower === "products" || lower === "2") return browseList(user);
   if (lower === "browse") return browseList(user);
@@ -670,8 +673,8 @@ export async function handleMessage(phone, rawText, sendOwnerAlert, hooks = {}) 
     }
   }
 
-  // Unknown text: help, short.
-  return "Sorry, I did not understand that.\nType store for the menu, products to browse, wallet for wallet, orders for your orders.\nSupport: " + supportLink();
+  // Unknown text: help, short, Roman Urdu so every customer understands.
+  return "Samajh nahi aaya.\nMenu ke liye 'store' likhein, products ke liye 'products', wallet ke liye 'wallet', orders ke liye 'orders'.\nMadad ke liye 'support' likhein.\nSupport: " + supportLink();
 }
 
 async function startBuy(phone, product, user, alert, qty) {
