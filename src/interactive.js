@@ -1,11 +1,11 @@
-// Interactive messages for Baileys 6.7.24.
+// Interactive messages for Baileys 7.0.2.
 //
 // WHY THIS FILE EXISTS
-// Baileys 6.x removed the old shorthand: sock.sendMessage(jid, { text, footer,
+// Baileys 6.x/7.x removed the old shorthand: sock.sendMessage(jid, { text, footer,
 // title, buttonText, sections }) now sends PLAIN TEXT. The 'text' branch wins
 // in generateWAMessageContent and the sections are silently ignored. That is
 // why v1 had no buttons even though index.js tried to send a list.
-// The way that actually works in 6.7.24 is raw proto: build the message with
+// The way that actually works in 7.0.2 is raw proto: build the message with
 // generateWAMessageFromContent and send it with sock.relayMessage. Verified
 // locally against the installed Baileys (listMessage and interactiveMessage
 // with nativeFlowMessage quick_reply both construct cleanly).

@@ -14,6 +14,7 @@ import { verifyWebhook } from "./payment.js";
 import { markPaid, expireOrders, deliveryMessage } from "./orders.js";
 import { store } from "./store.js";
 import { sendList, sendButtons, sendProductCard, extractInteractiveId } from "./interactive.js";
+import { resolvePhone } from "./lid.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const logger = pino({ level: "silent" });
@@ -31,10 +32,6 @@ const sendOwnerAlert = async (text) => {
     console.log("Owner alert failed: " + err.message);
   }
 };
-
-function jidToPhone(jid) {
-  return String(jid || "").split("@")[0].replace(/\D/g, "");
-}
 
 // Unwrap disappearing-message and view-once layers to reach the real message.
 function unwrapMessage(m) {
@@ -79,7 +76,7 @@ async function start() {
 
   const { state, saveCreds } = await useMultiFileAuthState(join(root, "auth"));
   const { version } = await fetchLatestBaileysVersion();
-  const sock = makeWASocket({ version, auth: state, logger, printQRInTerminal: false });
+  const sock = makeWASocket({ version, auth: state, logger });
   liveSock = sock;
 
   sock.ev.on("creds.update", saveCreds);
@@ -189,7 +186,7 @@ async function start() {
   sock.ev.on("messages.upsert", async ({ messages }) => {
     for (const msg of messages) {
       if (!msg.message || msg.key.fromMe) continue;
-      const phone = jidToPhone(msg.key.remoteJid);
+      const phone = await resolvePhone(sock, msg);
       if (!phone || msg.key.remoteJid.endsWith("@g.us")) continue;
       const text = extractText(msg);
       console.log("Incoming from " + phone + ", text: " + JSON.stringify(text) + ", keys: " + Object.keys(msg.message || {}).join(","));
